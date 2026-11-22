@@ -1,0 +1,23 @@
+<div class="marco-movil">
+  <header *ngIf="auth.estaAutenticado()" class="top-bar">
+    <a routerLink="/explorar" class="marca">👗 SwapCloset</a>
+    <a
+      routerLink="/notificaciones"
+      routerLinkActive="activo"
+      aria-label="Notificaciones"
+      class="campana">
+      🔔
+    </a>
+  </header>
+
+  <main class="contenido-scroll">
+    <router-outlet></router-outlet>
+  </main>
+
+  <nav *ngIf="auth.estaAutenticado()" aria-label="Navegación principal" class="bottom-nav">
+    <a routerLink="/explorar" routerLinkActive="activo">🏠<span>Explorar</span></a>
+    <a routerLink="/publicar" routerLinkActive="activo">➕<span>Publicar</span></a>
+    <a routerLink="/solicitudes" routerLinkActive="activo">🔄<span>Trueques</span></a>
+    <a routerLink="/perfil" routerLinkActive="activo">👤<span>Perfil</span></a>
+  </nav>
+</div>
