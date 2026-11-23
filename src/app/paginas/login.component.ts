@@ -5,11 +5,12 @@ import { Router } from '@angular/router';
 import { AuthService } from '../servicios/auth.service';
 import { PrendaService } from '../servicios/prenda.service';
 import { EstiloDTO, LoginRequest, RegistroRequest } from '../modelos/swapcloset.models';
+import { EdadMinimaDirective } from '../validacion/edad-minima.validator';
 
 @Component({
   selector: 'app-login',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, EdadMinimaDirective],
   template: `
     <div class="login-wrapper">
       <!-- ============ VISTA 1: BIENVENIDA CENTRADA Y AMPLIADA ============ -->
@@ -117,7 +118,7 @@ import { EstiloDTO, LoginRequest, RegistroRequest } from '../modelos/swapcloset.
 
         <div *ngIf="error" class="error-msg" role="alert">{{ error }}</div>
 
-        <form (ngSubmit)="registrarse()">
+        <form #fRegistro="ngForm" (ngSubmit)="registrarse()">
           <div class="fila-2">
             <div class="campo">
               <label for="reg-nombre">Nombre</label>
@@ -158,7 +159,14 @@ import { EstiloDTO, LoginRequest, RegistroRequest } from '../modelos/swapcloset.
                 type="date"
                 [(ngModel)]="formRegistro.fechaNacimiento"
                 name="fechaNacimiento"
+                #fechaInput="ngModel"
+                appEdadMinima="16"
                 required />
+              <small
+                *ngIf="fechaInput.errors?.['edadMinima'] && (fechaInput.dirty || fechaInput.touched)"
+                class="error-campo">
+                Debes tener al menos 16 años.
+              </small>
             </div>
           </div>
 
@@ -210,7 +218,7 @@ import { EstiloDTO, LoginRequest, RegistroRequest } from '../modelos/swapcloset.
             </div>
           </div>
 
-          <button type="submit" class="btn-primario" [disabled]="cargando">
+          <button type="submit" class="btn-primario" [disabled]="cargando || fRegistro.invalid">
             {{ cargando ? 'Creando cuenta…' : 'Crear cuenta' }}
           </button>
         </form>
@@ -484,6 +492,12 @@ import { EstiloDTO, LoginRequest, RegistroRequest } from '../modelos/swapcloset.
       font-size: 0.86rem;
       font-weight: 700;
       margin-bottom: 16px;
+    }
+
+    .error-campo {
+      color: var(--coral-oscuro);
+      font-size: 0.75rem;
+      font-weight: 700;
     }
 
     .campo {
