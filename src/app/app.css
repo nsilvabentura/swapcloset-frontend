@@ -165,3 +165,33 @@
 .bottom-nav a.activo span {
   font-weight: 800;
 }
+.marca {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.icono-logo {
+  width: 28px;
+  height: 28px;
+  max-width: 28px;
+  max-height: 28px;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
+.icono-campana {
+  width: 20px;
+  height: 20px;
+  max-width: 20px;
+  max-height: 20px;
+  object-fit: contain;
+}
+
+.icono-nav {
+  width: 22px;
+  height: 22px;
+  max-width: 22px;
+  max-height: 22px;
+  object-fit: contain;
+}

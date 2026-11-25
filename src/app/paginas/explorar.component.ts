@@ -14,7 +14,9 @@ import { CategoriaResumenDTO, PrendaResponse } from '../modelos/swapcloset.model
       <!-- CABECERA JUVENIL DE MODA CIRCULAR -->
       <header class="hero-explorar">
         <div>
-          <p class="eyebrow">♻️ Moda circular</p>
+          <p class="eyebrow">
+            <img src="reciclar.png" alt="Moda circular" class="icono-inline" />
+          </p>
           <h2>Renueva tu <span>armario</span></h2>
         </div>
         <span class="contador-pill">{{ prendas.length }} prendas</span>
@@ -23,10 +25,11 @@ import { CategoriaResumenDTO, PrendaResponse } from '../modelos/swapcloset.model
       <!-- BUSCADOR Y FILTRO DE MODALIDAD -->
       <div class="buscador">
         <div class="input-wrap">
+          <img src="lupa.png" alt="Buscar" class="icono-lupa" />
           <input
             [(ngModel)]="ciudad"
             (keyup.enter)="cargarPrendas()"
-            placeholder="🔍 Ciudad (ej: Sevilla)..." />
+            placeholder="Ciudad (ej: Sevilla)..." />
           <button
             *ngIf="ciudad"
             type="button"
@@ -37,21 +40,21 @@ import { CategoriaResumenDTO, PrendaResponse } from '../modelos/swapcloset.model
         </div>
 
         <select [(ngModel)]="modalidad" (change)="cargarPrendas()">
-          <option value="">✨ Todas</option>
-          <option value="INTERCAMBIO">🔄 Intercambio</option>
-          <option value="PRESTAMO">🤝 Préstamo</option>
-          <option value="AMBAS">⚡ Ambas</option>
+          <option value="">Todas</option>
+          <option value="INTERCAMBIO">Intercambio</option>
+          <option value="PRESTAMO">Préstamo</option>
+          <option value="AMBAS">Ambas</option>
         </select>
       </div>
 
-      <!-- CHIPS DE CATEGORÍAS CON REBOTE -->
+      <!-- CHIPS DE CATEGORÍAS CON SCROLLBAR LATERAL -->
       <div class="categorias-scroll">
         <button
           type="button"
           class="cat-chip"
           [class.activa]="categoriaId === null"
           (click)="seleccionarCategoria(null)">
-          ✨ Todas
+          Todas
         </button>
         <button
           type="button"
@@ -63,9 +66,11 @@ import { CategoriaResumenDTO, PrendaResponse } from '../modelos/swapcloset.model
         </button>
       </div>
 
-      <!-- ESTADO VACÍO CON BOTÓN DE REINICIO -->
+      <!-- ESTADO VACÍO CON TU IMAGEN -->
       <div *ngIf="prendas.length === 0" class="vacio tarjeta">
-        <div class="icono-vacio">🧥</div>
+        <div class="icono-vacio">
+          <img src="armario.png" alt="Sin prendas" class="img-vacio" />
+        </div>
         <h3>No hay prendas con esos filtros</h3>
         <p>Prueba con otra ciudad o vuelve a mostrar todo el catálogo.</p>
         <button
@@ -77,7 +82,7 @@ import { CategoriaResumenDTO, PrendaResponse } from '../modelos/swapcloset.model
         </button>
       </div>
 
-      <!-- GRID DE PRENDAS ANIMADO -->
+      <!-- GRID DE PRENDAS -->
       <div class="grid-prendas" *ngIf="prendas.length > 0">
         <a *ngFor="let p of prendas" [routerLink]="['/prenda', p.id]" class="card-prenda tarjeta">
           <div class="foto-box">
@@ -85,7 +90,9 @@ import { CategoriaResumenDTO, PrendaResponse } from '../modelos/swapcloset.model
               *ngIf="p.fotos && p.fotos.length > 0"
               [src]="prendaService.baseUploads + p.fotos[0].url"
               [alt]="p.titulo" />
-            <div *ngIf="!p.fotos || p.fotos.length === 0" class="sin-foto">👕</div>
+            <div *ngIf="!p.fotos || p.fotos.length === 0" class="sin-foto">
+              <img src="imagenes/sin-foto.png" alt="Sin foto" class="img-sin-foto" />
+            </div>
 
             <span class="talla-pill">{{ p.talla }}</span>
             <span
@@ -100,14 +107,13 @@ import { CategoriaResumenDTO, PrendaResponse } from '../modelos/swapcloset.model
           <div class="info">
             <span class="marca-tag">{{ p.marca || p.categoriaNombre }}</span>
             <h3>{{ p.titulo }}</h3>
-            <p class="meta">📍 {{ p.ciudad }} · <b>&#64;{{ p.propietarioUsername }}</b></p>
+            <p class="meta">{{ p.ciudad }} · <b>&#64;{{ p.propietarioUsername }}</b></p>
           </div>
         </a>
       </div>
     </section>
   `,
   styles: [`
-    /* ============ PALETA JUVENIL SWAPCLOSET ============ */
     :host {
       --verde: #16a37a;
       --verde-claro: #e6fbf4;
@@ -130,7 +136,6 @@ import { CategoriaResumenDTO, PrendaResponse } from '../modelos/swapcloset.model
       padding-bottom: 14px;
     }
 
-    /* ============ ANIMACIONES KEYFRAMES ============ */
     @keyframes entrarTarjeta {
       from {
         opacity: 0;
@@ -160,10 +165,19 @@ import { CategoriaResumenDTO, PrendaResponse } from '../modelos/swapcloset.model
     }
 
     .eyebrow {
+      display: flex;
+      align-items: center;
+      gap: 6px;
       font-size: 0.78rem;
       font-weight: 800;
       color: var(--verde);
       margin: 0 0 2px 0;
+    }
+
+    .icono-inline {
+      width: 16px;
+      height: 16px;
+      object-fit: contain;
     }
 
     h2 {
@@ -205,10 +219,19 @@ import { CategoriaResumenDTO, PrendaResponse } from '../modelos/swapcloset.model
       align-items: center;
     }
 
+    .icono-lupa {
+      position: absolute;
+      left: 12px;
+      width: 16px;
+      height: 16px;
+      object-fit: contain;
+      pointer-events: none;
+    }
+
     .buscador input {
       width: 100%;
       min-height: 46px;
-      padding: 0 34px 0 14px;
+      padding: 0 34px 0 34px;
       border-radius: 14px;
       border: 1.5px solid var(--borde);
       background: #ffffff;
@@ -259,23 +282,40 @@ import { CategoriaResumenDTO, PrendaResponse } from '../modelos/swapcloset.model
       box-shadow: 0 0 0 3px rgba(22, 163, 122, 0.18);
     }
 
-    /* ============ CHIPS DE CATEGORÍAS CON ANIMACIÓN ELÁSTICA ============ */
+    /* ============ CHIPS DE CATEGORÍAS CON SCROLLBAR VISIBLE ============ */
     .categorias-scroll {
       display: flex;
       gap: 8px;
       overflow-x: auto;
-      padding: 2px 2px 8px 2px;
-      scrollbar-width: none;
+      padding: 2px 2px 10px 2px;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: thin;
+      scrollbar-color: #b7d4cb #eef5f2;
     }
 
     .categorias-scroll::-webkit-scrollbar {
-      display: none;
+      height: 6px;
+    }
+
+    .categorias-scroll::-webkit-scrollbar-track {
+      background: #eef5f2;
+      border-radius: 999px;
+    }
+
+    .categorias-scroll::-webkit-scrollbar-thumb {
+      background: #b7d4cb;
+      border-radius: 999px;
+    }
+
+    .categorias-scroll::-webkit-scrollbar-thumb:hover {
+      background: var(--verde);
     }
 
     .cat-chip {
       display: inline-flex;
       align-items: center;
       gap: 6px;
+      flex-shrink: 0;
       white-space: nowrap;
       min-height: 38px;
       padding: 0 14px;
@@ -340,7 +380,6 @@ import { CategoriaResumenDTO, PrendaResponse } from '../modelos/swapcloset.model
       transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.22s ease;
     }
 
-    /* Pequeño escalonado en las primeras tarjetas */
     .card-prenda:nth-child(2) { animation-delay: 0.04s; }
     .card-prenda:nth-child(3) { animation-delay: 0.08s; }
     .card-prenda:nth-child(4) { animation-delay: 0.12s; }
@@ -378,8 +417,16 @@ import { CategoriaResumenDTO, PrendaResponse } from '../modelos/swapcloset.model
     }
 
     .sin-foto {
-      font-size: 2.8rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
       animation: flotarSuave 3s ease-in-out infinite;
+    }
+
+    .img-sin-foto {
+      width: 52px !important;
+      height: 52px !important;
+      object-fit: contain !important;
     }
 
     .talla-pill {
@@ -473,14 +520,19 @@ import { CategoriaResumenDTO, PrendaResponse } from '../modelos/swapcloset.model
     }
 
     .icono-vacio {
-      width: 64px;
-      height: 64px;
+      width: 68px;
+      height: 68px;
       border-radius: 50%;
       background: var(--verde-claro);
       display: grid;
       place-items: center;
-      font-size: 1.8rem;
       animation: flotarSuave 2.8s ease-in-out infinite;
+    }
+
+    .img-vacio {
+      width: 40px;
+      height: 40px;
+      object-fit: contain;
     }
 
     .vacio h3 {

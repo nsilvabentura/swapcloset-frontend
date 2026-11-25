@@ -1,12 +1,15 @@
 <div class="marco-movil">
   <header *ngIf="auth.estaAutenticado()" class="top-bar">
-    <a routerLink="/explorar" class="marca">👗 SwapCloset</a>
+    <a routerLink="/explorar" class="marca">
+      <img src="logo.png" alt="Logo SwapCloset" class="icono-logo" />
+      <span>SwapCloset</span>
+    </a>
     <a
       routerLink="/notificaciones"
       routerLinkActive="activo"
       aria-label="Notificaciones"
       class="campana">
-      🔔
+      <img src="campana.png" alt="Notificaciones" class="icono-campana" />
     </a>
   </header>
 
@@ -15,9 +18,21 @@
   </main>
 
   <nav *ngIf="auth.estaAutenticado()" aria-label="Navegación principal" class="bottom-nav">
-    <a routerLink="/explorar" routerLinkActive="activo">🏠<span>Explorar</span></a>
-    <a routerLink="/publicar" routerLinkActive="activo">➕<span>Publicar</span></a>
-    <a routerLink="/solicitudes" routerLinkActive="activo">🔄<span>Trueques</span></a>
-    <a routerLink="/perfil" routerLinkActive="activo">👤<span>Perfil</span></a>
+    <a routerLink="/inicio" routerLinkActive="activo">
+      <img src="casa.png" alt="Inicio" class="icono-nav" />
+      <span>Inicio</span>
+    </a>  
+    <a routerLink="/publicar" routerLinkActive="activo">
+      <img src="mas.png" alt="Publicar" class="icono-nav" />
+      <span>Publicar</span>
+    </a>
+    <a routerLink="/solicitudes" routerLinkActive="activo">
+      <img src="intercambio.png" alt="Trueques" class="icono-nav" />
+      <span>Trueques</span>
+    </a>
+    <a routerLink="/perfil" routerLinkActive="activo">
+      <img src="perfil.png" alt="Perfil" class="icono-nav" />
+      <span>Perfil</span>
+    </a>
   </nav>
 </div>
