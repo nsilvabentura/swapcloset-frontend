@@ -3,29 +3,31 @@ import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { AuthResponse, LoginRequest, RegistroRequest } from '../modelos/swapcloset.models';
 
+// Servicio para AuthControlador del backend: registro y login
 @Injectable({ providedIn: 'root' })
 export class AuthService {
-  private readonly apiUrl = 'http://localhost:8080/api/auth';
+
+  // Sin "http://localhost:8080": el proxy (proxy.conf.json) manda /api al backend
+  private url = '/api/v1/auth';
 
   constructor(private http: HttpClient) {}
 
-  // ============ PETICIONES AL BACKEND ============
-
+  // POST /api/v1/auth/login
   login(datos: LoginRequest): Observable<AuthResponse> {
-    return this.http.post<AuthResponse>(`${this.apiUrl}/login`, datos);
+    return this.http.post<AuthResponse>(this.url + '/login', datos);
   }
 
+  // POST /api/v1/auth/registro
   registro(datos: RegistroRequest): Observable<AuthResponse> {
-    return this.http.post<AuthResponse>(`${this.apiUrl}/registro`, datos);
+    return this.http.post<AuthResponse>(this.url + '/registro', datos);
   }
 
-  // ============ GESTIÓN DE SESIÓN EN LOCALSTORAGE ============
-
-  guardarSesion(res: AuthResponse): void {
-    localStorage.setItem('token', res.token);
-    localStorage.setItem('usuarioId', String(res.idUsuario));
-    localStorage.setItem('username', res.username);
-    localStorage.setItem('rol', res.rol);
+  // Guarda en el navegador lo que devuelve el login
+  guardarSesion(respuesta: AuthResponse): void {
+    localStorage.setItem('token', respuesta.token);
+    localStorage.setItem('usuarioId', String(respuesta.idUsuario));
+    localStorage.setItem('username', respuesta.username);
+    localStorage.setItem('rol', respuesta.rol);
   }
 
   cerrarSesion(): void {
@@ -33,7 +35,7 @@ export class AuthService {
   }
 
   estaAutenticado(): boolean {
-    return !!this.obtenerToken();
+    return localStorage.getItem('token') != null;
   }
 
   obtenerToken(): string | null {
@@ -41,7 +43,7 @@ export class AuthService {
   }
 
   obtenerUsuarioId(): number {
-    return Number(localStorage.getItem('usuarioId') || 0);
+    return Number(localStorage.getItem('usuarioId'));
   }
 
   obtenerUsername(): string {
