@@ -1,16 +1,13 @@
-// ============ TIPOS COMUNES ============
-export type ModalidadPrenda = 'INTERCAMBIO' | 'PRESTAMO' | 'AMBAS';
+// Interfaces con los mismos campos que el JSON que devuelve el backend (los DTO de Java)
+
+// Tipos (son los enum de Java)
+export type Modalidad = 'INTERCAMBIO' | 'PRESTAMO' | 'AMBAS';
 export type EstadoUso = 'NUEVA_CON_ETIQUETA' | 'COMO_NUEVA' | 'BUEN_ESTADO' | 'USADA';
-export type EstadoSolicitud = 'PENDIENTE' | 'ACEPTADA' | 'RECHAZADA' | 'CANCELADA' | 'FINALIZADA';
+export type EstadoPublicacion = 'BORRADOR' | 'DISPONIBLE' | 'RESERVADA' | 'PRESTADA' | 'RETIRADA';
+export type EstadoSolicitud =
+  'PENDIENTE' | 'ACEPTADA' | 'RECHAZADA' | 'CANCELADA' | 'CADUCADA' | 'RETRASADA' | 'FINALIZADA';
 
-// ============ AUTENTICACIÓN Y REGISTRO ============
-export interface AuthResponse {
-  token: string;
-  idUsuario: number;
-  username: string;
-  rol: string;
-}
-
+// Login y registro
 export interface LoginRequest {
   username: string;
   password: string;
@@ -23,7 +20,7 @@ export interface RegistroRequest {
   nombre: string;
   apellidos: string;
   ciudad: string;
-  fechaNacimiento: string;
+  fechaNacimiento: string; // "2000-05-20"
   biografia?: string;
   tallaCamiseta?: string;
   tallaPantalon?: number;
@@ -31,7 +28,14 @@ export interface RegistroRequest {
   estilosIds: number[];
 }
 
-// ============ USUARIOS Y ESTILOS ============
+export interface AuthResponse {
+  token: string;
+  idUsuario: number;
+  username: string;
+  rol: string;
+}
+
+// Usuarios y estilos
 export interface EstiloDTO {
   id: number;
   nombre: string;
@@ -48,23 +52,34 @@ export interface UsuarioResponse {
   tallaCamiseta?: string;
   tallaPantalon?: number;
   tallaCalzado?: number;
-  estilos?: string[];
-  valoracionMedia: number;
+  estilos: string[];
+  mediaValoraciones: number;
   totalValoraciones: number;
 }
 
-// ============ PRENDAS Y CATEGORÍAS ============
+export interface ActualizarPerfilRequest {
+  nombre: string;
+  apellidos: string;
+  ciudad: string;
+  biografia?: string;
+  tallaCamiseta?: string;
+  tallaPantalon?: number;
+  tallaCalzado?: number;
+  estilosIds: number[];
+}
+
+// Prendas y categorías
 export interface CategoriaResumenDTO {
   id: number;
   nombre: string;
   icono: string;
   color: string;
-  totalPrendas: number;
+  prendasDisponibles: number;
 }
 
 export interface FotoResponse {
   id: number;
-  url: string;
+  url: string; // "/api/v1/fotos/7"
   orden: number;
 }
 
@@ -75,14 +90,24 @@ export interface PrendaResponse {
   marca?: string;
   talla: string;
   estadoUso: EstadoUso;
-  modalidad: ModalidadPrenda;
-  estadoPublicacion: string;
+  modalidad: Modalidad;
+  estadoPublicacion: EstadoPublicacion;
   propietarioId: number;
   propietarioUsername: string;
   ciudad: string;
   categoriaId: number;
   categoriaNombre: string;
-  fotos?: FotoResponse[];
+  fotos: FotoResponse[];
+  creadoEn: string;
+}
+
+// Versión corta de una prenda (la del armario y la del desplegable de intercambio)
+export interface PrendaTarjeta {
+  id: number;
+  titulo: string;
+  talla: string;
+  estadoUso: EstadoUso;
+  modalidad: Modalidad;
 }
 
 export interface PrendaRequest {
@@ -91,16 +116,16 @@ export interface PrendaRequest {
   marca?: string;
   talla: string;
   estadoUso: EstadoUso;
-  modalidad: ModalidadPrenda;
+  modalidad: Modalidad;
   categoriaId: number;
 }
 
-// ============ SOLICITUDES Y CHAT ============
+// Solicitudes
 export interface SolicitudRequest {
-  tipo: string;
+  tipo: string;                    // INTERCAMBIO o PRESTAMO
   prendaSolicitadaId: number;
-  prendaOfrecidaId: number | null;
-  fechaInicio: string | null;
+  prendaOfrecidaId: number | null; // solo en intercambios
+  fechaInicio: string | null;      // solo en préstamos
   fechaFin: string | null;
 }
 
@@ -119,6 +144,7 @@ export interface SolicitudResponse {
   creadaEn: string;
 }
 
+// Chat, valoraciones y notificaciones
 export interface MensajeResponse {
   id: number;
   contenido: string;
@@ -127,7 +153,14 @@ export interface MensajeResponse {
   enviadoEn: string;
 }
 
-// ============ NOTIFICACIONES Y PAGINACIÓN ============
+export interface ValoracionResponse {
+  id: number;
+  puntuacion: number;
+  comentario?: string;
+  evaluadorUsername: string;
+  creadaEn: string;
+}
+
 export interface NotificacionResponse {
   id: number;
   tipo: string;
@@ -138,9 +171,18 @@ export interface NotificacionResponse {
   creadaEn: string;
 }
 
+// Lo que devuelve Spring cuando la respuesta es un Page<...>
 export interface PageResponse<T> {
   content: T[];
   totalElements: number;
   totalPages: number;
-  number: number;
+  number: number; // página actual (empieza en 0)
+}
+
+// Lo que devuelve el backend cuando hay un error (ProblemDetail)
+export interface ErrorApi {
+  status: number;
+  title: string;
+  detail: string;
+  errores?: { [campo: string]: string }; // solo en los errores 400 de validación
 }

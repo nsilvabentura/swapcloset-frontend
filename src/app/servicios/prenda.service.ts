@@ -10,71 +10,71 @@ import {
   PrendaResponse
 } from '../modelos/swapcloset.models';
 
+// Servicio para PrendaControlador y CatalogoControlador del backend
 @Injectable({ providedIn: 'root' })
 export class PrendaService {
-  private readonly apiUrl = 'http://localhost:8080/api';
-  public readonly baseUploads = 'http://localhost:8080';
+
+  private url = '/api/v1';
 
   constructor(private http: HttpClient) {}
 
-  // ============ CATÁLOGO Y CONSULTAS ============
+  // GET /api/v1/prendas?categoriaId=1&modalidad=PRESTAMO&ciudad=Sevilla
+  // Solo se mandan los filtros que tienen valor
+  listarCatalogo(categoriaId: number | null, modalidad: string, ciudad: string): Observable<PageResponse<PrendaResponse>> {
+    let params = new HttpParams().set('size', 20);
 
-  listarCatalogo(
-    categoriaId: number | null = null,
-    modalidad = '',
-    ciudad = ''
-  ): Observable<PageResponse<PrendaResponse>> {
-    let params = new HttpParams().set('size', '20');
-
-    if (categoriaId !== null) {
+    if (categoriaId != null) {
       params = params.set('categoriaId', categoriaId);
     }
-    if (modalidad !== '') {
+    if (modalidad != '') {
       params = params.set('modalidad', modalidad);
     }
-    if (ciudad.trim() !== '') {
+    if (ciudad.trim() != '') {
       params = params.set('ciudad', ciudad.trim());
     }
 
-    return this.http.get<PageResponse<PrendaResponse>>(`${this.apiUrl}/prendas`, { params });
+    return this.http.get<PageResponse<PrendaResponse>>(this.url + '/prendas', { params });
   }
 
+  // GET /api/v1/prendas/4
   obtenerDetalle(id: number): Observable<PrendaResponse> {
-    return this.http.get<PrendaResponse>(`${this.apiUrl}/prendas/${id}`);
+    return this.http.get<PrendaResponse>(this.url + '/prendas/' + id);
   }
 
+  // GET /api/v1/categorias
   listarCategorias(): Observable<CategoriaResumenDTO[]> {
-    return this.http.get<CategoriaResumenDTO[]>(`${this.apiUrl}/categorias`);
+    return this.http.get<CategoriaResumenDTO[]>(this.url + '/categorias');
   }
 
+  // GET /api/v1/estilos
   listarEstilos(): Observable<EstiloDTO[]> {
-    return this.http.get<EstiloDTO[]>(`${this.apiUrl}/estilos`);
+    return this.http.get<EstiloDTO[]>(this.url + '/estilos');
   }
 
-  // ============ GESTIÓN DE PRENDAS Y FOTOS ============
-
+  // POST /api/v1/prendas (la prenda se crea en BORRADOR)
   crear(datos: PrendaRequest): Observable<PrendaResponse> {
-    return this.http.post<PrendaResponse>(`${this.apiUrl}/prendas`, datos);
+    return this.http.post<PrendaResponse>(this.url + '/prendas', datos);
   }
 
+  // PUT /api/v1/prendas/4
+  actualizar(id: number, datos: PrendaRequest): Observable<PrendaResponse> {
+    return this.http.put<PrendaResponse>(this.url + '/prendas/' + id, datos);
+  }
+
+  // POST /api/v1/prendas/4/fotos (con la primera foto pasa a DISPONIBLE)
   subirFoto(prendaId: number, archivo: File): Observable<FotoResponse> {
     const formData = new FormData();
     formData.append('archivo', archivo);
-    return this.http.post<FotoResponse>(`${this.apiUrl}/prendas/${prendaId}/fotos`, formData);
+    return this.http.post<FotoResponse>(this.url + '/prendas/' + prendaId + '/fotos', formData);
   }
 
+  // PATCH /api/v1/prendas/4/publicar
   publicar(prendaId: number): Observable<PrendaResponse> {
-    return this.http.patch<PrendaResponse>(`${this.apiUrl}/prendas/${prendaId}/publicar`, {});
+    return this.http.patch<PrendaResponse>(this.url + '/prendas/' + prendaId + '/publicar', {});
   }
 
+  // DELETE /api/v1/prendas/4 (no se borra, pasa a RETIRADA)
   retirar(prendaId: number): Observable<void> {
-    return this.http.delete<void>(`${this.apiUrl}/prendas/${prendaId}`);
-  }
-
-  // ============ UTILIDADES ============
-
-  obtenerUrlFoto(url?: string): string {
-    if (!url) return '';
-    return url.startsWith('http') ? url : `${this.baseUploads}${url}`;
+    return this.http.delete<void>(this.url + '/prendas/' + prendaId);
   }
 }

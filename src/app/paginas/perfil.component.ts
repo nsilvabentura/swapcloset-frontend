@@ -63,7 +63,7 @@ import { AuthService } from '../servicios/auth.service';
               <span>Prendas</span>
             </div>
             <div class="stat-item">
-              <strong>{{ usuario.valoracionMedia || usuario.reputacion || '5.0' }} ★</strong>
+              <strong>{{ usuario.mediaValoraciones }} ★</strong>
               <span>Valoración</span>
             </div>
           </div>

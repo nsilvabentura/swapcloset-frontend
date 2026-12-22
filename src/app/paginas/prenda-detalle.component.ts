@@ -6,7 +6,7 @@ import { PrendaService } from '../servicios/prenda.service';
 import { SolicitudService } from '../servicios/solicitud.service';
 import { UsuarioService } from '../servicios/usuario.service';
 import { AuthService } from '../servicios/auth.service';
-import { PrendaResponse } from '../modelos/swapcloset.models';
+import { PrendaResponse, PrendaTarjeta } from '../modelos/swapcloset.models';
 
 @Component({
   selector: 'app-prenda-detalle',
@@ -21,7 +21,7 @@ import { PrendaResponse } from '../modelos/swapcloset.models';
         <div class="galeria">
           <img
             *ngIf="prenda.fotos && prenda.fotos.length > 0"
-            [src]="prendaService.baseUploads + prenda.fotos[0].url"
+            [src]="prenda.fotos[0].url"
             [alt]="prenda.titulo" />
           <div *ngIf="!prenda.fotos || prenda.fotos.length === 0" class="sin-foto-grande">👗</div>
           <span class="categoria-pill">{{ prenda.categoriaNombre }}</span>
@@ -451,7 +451,7 @@ import { PrendaResponse } from '../modelos/swapcloset.models';
 })
 export class PrendaDetalleComponent implements OnInit {
   prenda?: PrendaResponse;
-  misPrendas: PrendaResponse[] = [];
+  misPrendas: PrendaTarjeta[] = [];
   esMia = false;
   tipo = 'INTERCAMBIO';
   prendaOfrecidaId: number | null = null;
@@ -480,9 +480,9 @@ export class PrendaDetalleComponent implements OnInit {
       }
     });
 
-    this.usuarioService.listarArmario(miId).subscribe(lista => {
-      this.misPrendas = lista.filter(x => x.estadoPublicacion === 'DISPONIBLE');
-    });
+      this.usuarioService.misPrendasDisponibles().subscribe(lista => {
+        this.misPrendas = lista;
+      });
   }
 
   enviarSolicitud(): void {

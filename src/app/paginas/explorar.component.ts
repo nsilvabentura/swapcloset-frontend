@@ -62,7 +62,7 @@ import { CategoriaResumenDTO, PrendaResponse } from '../modelos/swapcloset.model
           *ngFor="let cat of categorias"
           [class.activa]="categoriaId === cat.id"
           (click)="seleccionarCategoria(cat.id)">
-          {{ cat.nombre }} <span class="cat-num">{{ cat.totalPrendas }}</span>
+          {{ cat.nombre }} <span class="cat-num">{{ cat.prendasDisponibles }}</span>
         </button>
       </div>
 
@@ -88,7 +88,7 @@ import { CategoriaResumenDTO, PrendaResponse } from '../modelos/swapcloset.model
           <div class="foto-box">
             <img
               *ngIf="p.fotos && p.fotos.length > 0"
-              [src]="prendaService.baseUploads + p.fotos[0].url"
+              [src]="p.fotos[0].url"
               [alt]="p.titulo" />
             <div *ngIf="!p.fotos || p.fotos.length === 0" class="sin-foto">
               <img src="imagenes/sin-foto.png" alt="Sin foto" class="img-sin-foto" />
