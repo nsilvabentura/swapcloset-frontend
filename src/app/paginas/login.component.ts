@@ -4,7 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { AuthService } from '../servicios/auth.service';
 import { PrendaService } from '../servicios/prenda.service';
-import { EstiloDTO, LoginRequest, RegistroRequest } from '../modelos/swapcloset.models';
+import { ErrorApi, EstiloDTO, LoginRequest, RegistroRequest } from '../modelos/swapcloset.models';
 import { EdadMinimaDirective } from '../validacion/edad-minima.validator';
 
 @Component({
@@ -583,10 +583,6 @@ import { EdadMinimaDirective } from '../validacion/edad-minima.validator';
   `]
 })
 export class LoginComponent implements OnInit {
-  readonly iconos = {
-    armario: 'armario.png'
-  };
-
   modo: 'bienvenida' | 'login' | 'registro' = 'bienvenida';
   cargando = false;
   error = '';
@@ -644,9 +640,10 @@ export class LoginComponent implements OnInit {
         this.auth.guardarSesion(res);
         this.router.navigate(['/explorar']);
       },
-      error: (err) => {
+      error: (respuesta) => {
+        const error: ErrorApi = respuesta.error;
         this.cargando = false;
-        this.error = err.error?.mensaje || 'Usuario o contraseña incorrectos';
+        this.error = error?.detail || 'No se puede conectar con el servidor';
       }
     });
   }
@@ -661,9 +658,16 @@ export class LoginComponent implements OnInit {
         this.auth.guardarSesion(res);
         this.router.navigate(['/explorar']);
       },
-      error: (err) => {
+      error: (respuesta) => {
+        const error: ErrorApi = respuesta.error;
         this.cargando = false;
-        this.error = err.error?.mensaje || 'No se pudo completar el registro';
+
+        // Si es un error 400 de validación, enseño el mensaje de cada campo
+        if (error?.errores) {
+          this.error = Object.values(error.errores).join('. ');
+        } else {
+          this.error = error?.detail || 'No se pudo completar el registro';
+        }
       }
     });
   }

@@ -6,7 +6,7 @@ import { PrendaService } from '../servicios/prenda.service';
 import { SolicitudService } from '../servicios/solicitud.service';
 import { UsuarioService } from '../servicios/usuario.service';
 import { AuthService } from '../servicios/auth.service';
-import { PrendaResponse, PrendaTarjeta } from '../modelos/swapcloset.models';
+import { ErrorApi, PrendaResponse, PrendaTarjeta } from '../modelos/swapcloset.models';
 
 @Component({
   selector: 'app-prenda-detalle',
@@ -499,8 +499,9 @@ export class PrendaDetalleComponent implements OnInit {
       next: () => {
         this.router.navigate(['/solicitudes']);
       },
-      error: (err) => {
-        this.error = err.error?.mensaje || 'No se pudo enviar la solicitud';
+            error: (respuesta) => {
+        const error: ErrorApi = respuesta.error;
+        this.error = error?.detail || 'No se pudo enviar la solicitud';
       }
     });
   }

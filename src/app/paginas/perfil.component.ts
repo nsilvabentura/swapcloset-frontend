@@ -4,6 +4,7 @@ import { Router, RouterModule } from '@angular/router';
 import { UsuarioService } from '../servicios/usuario.service';
 import { PrendaService } from '../servicios/prenda.service';
 import { AuthService } from '../servicios/auth.service';
+import { ErrorApi } from '../modelos/swapcloset.models';
 
 @Component({
   selector: 'app-perfil',
@@ -519,11 +520,10 @@ export class PerfilComponent implements OnInit {
           this.cargarArmario(perfil.id);
         }
       },
-      error: (err: any) => {
+            error: (respuesta) => {
+        const error: ErrorApi = respuesta.error;
         this.cargando = false;
-        this.error =
-          err.error?.mensaje ||
-          `Error ${err.status || 'de conexión'} al obtener los datos de /api/usuarios/me`;
+        this.error = error?.detail || 'No se pudo cargar tu perfil';
         this.cdr.detectChanges();
       }
     });

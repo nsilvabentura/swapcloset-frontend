@@ -3,7 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { PrendaService } from '../servicios/prenda.service';
-import { CategoriaResumenDTO, PrendaRequest } from '../modelos/swapcloset.models';
+import { CategoriaResumenDTO, ErrorApi, PrendaRequest } from '../modelos/swapcloset.models';
 
 @Component({
   selector: 'app-publicar',
@@ -410,32 +410,25 @@ export class PublicarComponent implements OnInit {
     this.subiendo = true;
     this.error = '';
 
-    // Paso 1: Crear el borrador de la prenda
+    // Paso 1: crear la prenda (el backend la deja en BORRADOR)
     this.prendaService.crear(this.form).subscribe({
       next: (prendaCreada) => {
-        // Paso 2: Subir la foto asociada a esa prenda
+        // Paso 2: subir la foto. Con la primera foto el backend la pasa solo a DISPONIBLE
         this.prendaService.subirFoto(prendaCreada.id, this.archivoSeleccionado!).subscribe({
           next: () => {
-            // Paso 3: Cambiar estado a PUBLICADA y volver al catálogo
-            this.prendaService.publicar(prendaCreada.id).subscribe({
-              next: () => {
-                this.router.navigate(['/explorar']);
-              },
-              error: () => {
-                this.subiendo = false;
-                this.error = 'Error al publicar la prenda';
-              }
-            });
+            this.router.navigate(['/explorar']);
           },
-          error: () => {
+          error: (respuesta) => {
+            const error: ErrorApi = respuesta.error;
             this.subiendo = false;
-            this.error = 'Error al subir la fotografía';
+            this.error = error?.detail || 'Error al subir la foto';
           }
         });
       },
-      error: (err) => {
+      error: (respuesta) => {
+        const error: ErrorApi = respuesta.error;
         this.subiendo = false;
-        this.error = err.error?.mensaje || 'Error al crear la prenda';
+        this.error = error?.detail || 'Error al crear la prenda';
       }
     });
   }
