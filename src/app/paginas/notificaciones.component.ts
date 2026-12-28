@@ -1,6 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { SolicitudService } from '../servicios/solicitud.service';
+import { InteraccionService } from '../servicios/interaccion.service';
 import { NotificacionResponse } from '../modelos/swapcloset.models';
 
 @Component({
@@ -338,21 +338,21 @@ import { NotificacionResponse } from '../modelos/swapcloset.models';
 export class NotificacionesComponent implements OnInit {
   lista: NotificacionResponse[] = [];
 
-  constructor(private solicitudService: SolicitudService) {}
+  constructor(private interaccionService: InteraccionService) {}
 
   get noLeidas(): number {
     return this.lista.filter(n => !n.leida).length;
   }
 
   ngOnInit(): void {
-    this.solicitudService.listarNotificaciones().subscribe(res => {
+    this.interaccionService.listarNotificaciones().subscribe(res => {
       this.lista = res.content;
     });
   }
 
   leer(n: NotificacionResponse): void {
     if (!n.leida) {
-      this.solicitudService.marcarLeida(n.id).subscribe(() => {
+      this.interaccionService.marcarLeida(n.id).subscribe(() => {
         n.leida = true;
       });
     }

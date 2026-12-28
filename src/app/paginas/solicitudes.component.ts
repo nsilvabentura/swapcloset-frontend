@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
 import { SolicitudService } from '../servicios/solicitud.service';
+import { InteraccionService } from '../servicios/interaccion.service';
 import { AuthService } from '../servicios/auth.service';
 import { MensajeResponse, SolicitudResponse } from '../modelos/swapcloset.models';
 
@@ -619,6 +620,7 @@ import { MensajeResponse, SolicitudResponse } from '../modelos/swapcloset.models
     }
   `]
 })
+
 export class SolicitudesComponent implements OnInit {
   vista = 'recibidas';
   recibidas: SolicitudResponse[] = [];
@@ -632,6 +634,7 @@ export class SolicitudesComponent implements OnInit {
 
   constructor(
     private solicitudService: SolicitudService,
+    private interaccionService: InteraccionService,
     private auth: AuthService
   ) {}
 
@@ -648,29 +651,29 @@ export class SolicitudesComponent implements OnInit {
   }
 
   cargar(): void {
-    this.solicitudService.recibidas().subscribe(r => this.recibidas = r);
-    this.solicitudService.enviadas().subscribe(e => this.enviadas = e);
+    this.solicitudService.listar('recibidas').subscribe(r => this.recibidas = r);
+    this.solicitudService.listar('enviadas').subscribe(e => this.enviadas = e);
   }
 
   aceptar(id: number): void {
-    this.solicitudService.aceptar(id).subscribe(() => this.cargar());
+    this.solicitudService.cambiarEstado(id, 'ACEPTADA').subscribe(() => this.cargar());
   }
 
   rechazar(id: number): void {
-    this.solicitudService.rechazar(id).subscribe(() => this.cargar());
+    this.solicitudService.cambiarEstado(id, 'RECHAZADA').subscribe(() => this.cargar());
   }
 
   cancelar(id: number): void {
-    this.solicitudService.cancelar(id).subscribe(() => this.cargar());
+    this.solicitudService.cambiarEstado(id, 'CANCELADA').subscribe(() => this.cargar());
   }
 
   finalizar(id: number): void {
-    this.solicitudService.finalizar(id).subscribe(() => this.cargar());
+    this.solicitudService.cambiarEstado(id, 'FINALIZADA').subscribe(() => this.cargar());
   }
 
   abrirChat(s: SolicitudResponse): void {
     this.activa = s;
-    this.solicitudService.listarMensajes(s.id).subscribe(res => {
+    this.interaccionService.listarMensajes(s.id).subscribe(res => {
       this.mensajes = res.content;
     });
   }
@@ -678,7 +681,7 @@ export class SolicitudesComponent implements OnInit {
   mandarMensaje(): void {
     if (!this.activa || this.nuevoMensaje.trim() === '') return;
 
-    this.solicitudService.enviarMensaje(this.activa.id, this.nuevoMensaje).subscribe(msg => {
+    this.interaccionService.enviarMensaje(this.activa.id, this.nuevoMensaje).subscribe(msg => {
       this.mensajes.push(msg);
       this.nuevoMensaje = '';
     });
@@ -687,9 +690,9 @@ export class SolicitudesComponent implements OnInit {
   enviarValoracion(): void {
     if (!this.activa) return;
 
-    this.solicitudService.valorar(this.activa.id, this.puntuacion, this.comentarioVal).subscribe({
+    this.interaccionService.valorar(this.activa.id, this.puntuacion, this.comentarioVal).subscribe({
       next: () => alert('¡Valoración guardada!'),
-      error: (err) => alert(err.error?.mensaje || 'Ya has valorado esta solicitud')
+      error: (err) => alert(err.error?.detail || 'Ya has valorado esta solicitud')
     });
   }
 }
