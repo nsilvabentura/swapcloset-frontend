@@ -1,0 +1,71 @@
+<section class="pagina">
+  <h2>Subir prenda</h2>
+
+  @if (error) {
+    <div class="error-msg">{{ error }}</div>
+  }
+
+  <form class="tarjeta" (ngSubmit)="publicar()">
+    <div class="campo">
+      <label>Foto de la prenda</label>
+      <input type="file" accept="image/*" (change)="elegirArchivo($event)" />
+      @if (archivo) {
+        <small class="ok">Foto elegida: {{ archivo.name }}</small>
+      }
+    </div>
+
+    <div class="campo">
+      <label>Título</label>
+      <input [(ngModel)]="form.titulo" name="titulo" placeholder="Chaqueta vaquera" required />
+    </div>
+
+    <div class="campo">
+      <label>Descripción</label>
+      <textarea rows="3" [(ngModel)]="form.descripcion" name="descripcion" required></textarea>
+    </div>
+
+    <div class="fila">
+      <div class="campo">
+        <label>Categoría</label>
+        <select [(ngModel)]="form.categoriaId" name="categoriaId">
+          @for (c of categorias; track c.id) {
+            <option [ngValue]="c.id">{{ c.nombre }}</option>
+          }
+        </select>
+      </div>
+      <div class="campo">
+        <label>Talla</label>
+        <input [(ngModel)]="form.talla" name="talla" placeholder="M, 40..." required />
+      </div>
+    </div>
+
+    <div class="fila">
+      <div class="campo">
+        <label>Marca</label>
+        <input [(ngModel)]="form.marca" name="marca" />
+      </div>
+      <div class="campo">
+        <label>Estado</label>
+        <select [(ngModel)]="form.estadoUso" name="estadoUso">
+          <option value="NUEVA_CON_ETIQUETA">Nueva con etiqueta</option>
+          <option value="COMO_NUEVA">Como nueva</option>
+          <option value="BUEN_ESTADO">Buen estado</option>
+          <option value="USADA">Usada</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="campo">
+      <label>Modalidad</label>
+      <select [(ngModel)]="form.modalidad" name="modalidad">
+        <option value="AMBAS">Intercambio o préstamo</option>
+        <option value="INTERCAMBIO">Solo intercambio</option>
+        <option value="PRESTAMO">Solo préstamo</option>
+      </select>
+    </div>
+
+    <button type="submit" class="btn-primario" [disabled]="subiendo">
+      {{ subiendo ? 'Publicando...' : 'Publicar prenda' }}
+    </button>
+  </form>
+</section>

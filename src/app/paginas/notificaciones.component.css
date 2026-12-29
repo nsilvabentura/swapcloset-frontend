@@ -1,0 +1,52 @@
+.pagina {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.cabecera {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.contador {
+  background: var(--primario);
+  color: white;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.contador.al-dia {
+  background: var(--secundario);
+}
+
+.vacio {
+  text-align: center;
+  color: var(--texto-suave);
+}
+
+.notificacion {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  cursor: pointer;
+}
+
+.notificacion.no-leida {
+  border-left: 4px solid var(--primario);
+}
+
+.notificacion.no-leida p {
+  font-weight: 700;
+}
+
+.icono {
+  font-size: 1.5rem;
+}
+
+small {
+  color: var(--texto-suave);
+}

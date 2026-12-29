@@ -1,0 +1,100 @@
+.pagina {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.cabecera {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.contador {
+  color: var(--texto-suave);
+  font-weight: 600;
+}
+
+.filtros {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 8px;
+}
+
+.filtros input,
+.filtros select {
+  padding: 10px;
+  border-radius: 12px;
+  border: 1px solid var(--borde);
+}
+
+.categorias {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+}
+
+.chip {
+  white-space: nowrap;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--borde);
+  background: white;
+  cursor: pointer;
+}
+
+.chip.activa {
+  background: var(--primario);
+  color: white;
+  border-color: var(--primario);
+}
+
+.vacio {
+  text-align: center;
+  color: var(--texto-suave);
+}
+
+.vacio button {
+  margin-top: 10px;
+}
+
+.lista {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.prenda {
+  text-decoration: none;
+  color: var(--texto);
+  padding: 8px;
+}
+
+.foto {
+  height: 140px;
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--borde);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--texto-suave);
+  margin-bottom: 6px;
+}
+
+.foto img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.prenda h3 {
+  font-size: 0.95rem;
+}
+
+.gris {
+  color: var(--texto-suave);
+  font-size: 0.8rem;
+  margin: 4px 0;
+}

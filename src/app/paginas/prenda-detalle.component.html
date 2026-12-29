@@ -1,0 +1,79 @@
+<section class="pagina">
+  <a routerLink="/explorar" class="volver">← Volver</a>
+
+  @if (prenda) {
+    <div class="foto">
+      @if (prenda.fotos.length > 0) {
+        <img [src]="prenda.fotos[0].url" [alt]="prenda.titulo" />
+      } @else {
+        <span class="sin-foto">Sin foto</span>
+      }
+    </div>
+
+    <div class="tarjeta">
+      <div class="fila">
+        <span class="badge"
+          [class.badge-intercambio]="prenda.modalidad === 'INTERCAMBIO'"
+          [class.badge-prestamo]="prenda.modalidad === 'PRESTAMO'"
+          [class.badge-ambas]="prenda.modalidad === 'AMBAS'">
+          {{ prenda.modalidad }}
+        </span>
+        <span>Talla {{ prenda.talla }}</span>
+      </div>
+
+      <h2>{{ prenda.titulo }}</h2>
+      <p class="gris">{{ prenda.marca || 'Sin marca' }} · {{ prenda.estadoUso }} · {{ prenda.categoriaNombre }}</p>
+      <p>{{ prenda.descripcion }}</p>
+      <p class="gris">De &#64;{{ prenda.propietarioUsername }} ({{ prenda.ciudad }})</p>
+    </div>
+
+    @if (esMia) {
+      <div class="tarjeta">Esta prenda es tuya.</div>
+    } @else {
+      <div class="tarjeta">
+        <h3>Pedir esta prenda</h3>
+
+        @if (error) {
+          <div class="error-msg">{{ error }}</div>
+        }
+
+        <div class="campo">
+          <label>Tipo</label>
+          <select [(ngModel)]="tipo">
+            @if (prenda.modalidad !== 'PRESTAMO') {
+              <option value="INTERCAMBIO">Intercambio</option>
+            }
+            @if (prenda.modalidad !== 'INTERCAMBIO') {
+              <option value="PRESTAMO">Préstamo</option>
+            }
+          </select>
+        </div>
+
+        @if (tipo === 'INTERCAMBIO') {
+          <div class="campo">
+            <label>Prenda tuya que ofreces</label>
+            <select [(ngModel)]="prendaOfrecidaId">
+              <option [ngValue]="null">-- Elige una --</option>
+              @for (m of misPrendas; track m.id) {
+                <option [ngValue]="m.id">{{ m.titulo }} (talla {{ m.talla }})</option>
+              }
+            </select>
+          </div>
+        } @else {
+          <div class="fila">
+            <div class="campo">
+              <label>Desde</label>
+              <input type="date" [(ngModel)]="fechaInicio" />
+            </div>
+            <div class="campo">
+              <label>Hasta</label>
+              <input type="date" [(ngModel)]="fechaFin" />
+            </div>
+          </div>
+        }
+
+        <button class="btn-primario" (click)="enviarSolicitud()">Enviar solicitud</button>
+      </div>
+    }
+  }
+</section>

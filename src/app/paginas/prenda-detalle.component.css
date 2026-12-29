@@ -1,0 +1,49 @@
+.pagina {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.volver {
+  color: var(--texto-suave);
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.foto {
+  height: 280px;
+  border-radius: 16px;
+  overflow: hidden;
+  background: var(--borde);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.foto img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.sin-foto {
+  color: var(--texto-suave);
+}
+
+.fila {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
+.gris {
+  color: var(--texto-suave);
+  font-size: 0.85rem;
+  margin: 6px 0;
+}
+
+h3 {
+  margin-bottom: 10px;
+}

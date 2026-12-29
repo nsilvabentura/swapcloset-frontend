@@ -1,0 +1,54 @@
+<section class="pagina">
+  <header class="cabecera">
+    <h2>Explorar</h2>
+    <span class="contador">{{ prendas.length }} prendas</span>
+  </header>
+
+  <div class="filtros">
+    <input [(ngModel)]="ciudad" (keyup.enter)="cargarPrendas()" placeholder="Ciudad (pulsa Enter)" />
+    <select [(ngModel)]="modalidad" (change)="cargarPrendas()">
+      <option value="">Todas</option>
+      <option value="INTERCAMBIO">Intercambio</option>
+      <option value="PRESTAMO">Préstamo</option>
+      <option value="AMBAS">Ambas</option>
+    </select>
+  </div>
+
+  <div class="categorias">
+    <button class="chip" [class.activa]="categoriaId === null" (click)="elegirCategoria(null)">Todas</button>
+    @for (c of categorias; track c.id) {
+      <button class="chip" [class.activa]="categoriaId === c.id" (click)="elegirCategoria(c.id)">
+        {{ c.nombre }} ({{ c.prendasDisponibles }})
+      </button>
+    }
+  </div>
+
+  @if (prendas.length === 0) {
+    <div class="tarjeta vacio">
+      <p>No hay prendas con esos filtros.</p>
+      <button class="btn-secundario" (click)="limpiarFiltros()">Quitar filtros</button>
+    </div>
+  }
+
+  <div class="lista">
+    @for (p of prendas; track p.id) {
+      <a class="tarjeta prenda" [routerLink]="['/prenda', p.id]">
+        <div class="foto">
+          @if (p.fotos.length > 0) {
+            <img [src]="p.fotos[0].url" [alt]="p.titulo" />
+          } @else {
+            <span>Sin foto</span>
+          }
+        </div>
+        <h3>{{ p.titulo }}</h3>
+        <p class="gris">Talla {{ p.talla }} · {{ p.ciudad }}</p>
+        <span class="badge"
+          [class.badge-intercambio]="p.modalidad === 'INTERCAMBIO'"
+          [class.badge-prestamo]="p.modalidad === 'PRESTAMO'"
+          [class.badge-ambas]="p.modalidad === 'AMBAS'">
+          {{ p.modalidad }}
+        </span>
+      </a>
+    }
+  </div>
+</section>

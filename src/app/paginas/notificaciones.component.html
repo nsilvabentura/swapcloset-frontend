@@ -1,0 +1,26 @@
+<section class="pagina">
+  <header class="cabecera">
+    <h2>Notificaciones</h2>
+    @if (contarNoLeidas() > 0) {
+      <span class="contador">{{ contarNoLeidas() }} nuevas</span>
+    } @else {
+      <span class="contador al-dia">Al día</span>
+    }
+  </header>
+
+  @if (lista.length === 0) {
+    <div class="tarjeta vacio">
+      <p>No tienes notificaciones todavía.</p>
+    </div>
+  }
+
+  @for (n of lista; track n.id) {
+    <div class="tarjeta notificacion" [class.no-leida]="!n.leida" (click)="leer(n)">
+      <span class="icono">{{ icono(n.tipo) }}</span>
+      <div>
+        <p>{{ n.mensaje }}</p>
+        <small>{{ n.leida ? 'Leída' : 'Pulsa para marcar como leída' }}</small>
+      </div>
+    </div>
+  }
+</section>
