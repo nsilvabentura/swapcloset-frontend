@@ -1,0 +1,91 @@
+.contenedor {
+  min-height: 80vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.tarjeta {
+  width: 100%;
+}
+
+.bienvenida {
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.logo {
+  width: 90px;
+  margin: 0 auto;
+}
+
+h1 {
+  color: var(--primario);
+}
+
+h2 {
+  margin-bottom: 12px;
+}
+
+.gris {
+  color: var(--texto-suave);
+}
+
+.volver {
+  border: none;
+  background: none;
+  color: var(--texto-suave);
+  font-weight: 600;
+  cursor: pointer;
+  margin-bottom: 8px;
+}
+
+.fila {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.fila-3 {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 8px;
+}
+
+.estilos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.chip {
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--borde);
+  background: white;
+  cursor: pointer;
+}
+
+.chip.elegido {
+  background: var(--primario);
+  color: white;
+  border-color: var(--primario);
+}
+
+.rojo {
+  color: #b91c1c;
+}
+
+.pie {
+  text-align: center;
+  margin-top: 12px;
+  font-size: 0.9rem;
+}
+
+.pie a {
+  color: var(--primario);
+  font-weight: 700;
+  cursor: pointer;
+}

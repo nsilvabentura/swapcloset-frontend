@@ -1,0 +1,115 @@
+<section class="pagina">
+  @if (error) {
+    <div class="error-msg">{{ error }}</div>
+  }
+
+  @if (usuario && !editando()) {
+    <div class="tarjeta cabecera">
+      <div class="avatar">{{ usuario.username.substring(0, 2).toUpperCase() }}</div>
+      <h2>{{ usuario.nombre }} {{ usuario.apellidos }}</h2>
+      <p class="gris">&#64;{{ usuario.username }} · {{ usuario.ciudad }}</p>
+      @if (usuario.biografia) {
+        <p>{{ usuario.biografia }}</p>
+      }
+
+      <p class="reputacion">
+        {{ usuario.mediaValoraciones }} ★ ({{ usuario.totalValoraciones }} valoraciones)
+      </p>
+
+      <div class="tallas">
+        <span>Camiseta: <b>{{ usuario.tallaCamiseta || '-' }}</b></span>
+        <span>Pantalón: <b>{{ usuario.tallaPantalon || '-' }}</b></span>
+        <span>Calzado: <b>{{ usuario.tallaCalzado || '-' }}</b></span>
+      </div>
+
+      <div class="estilos">
+        @for (estilo of usuario.estilos; track estilo) {
+          <span class="chip">{{ estilo }}</span>
+        }
+      </div>
+
+      <button class="btn-secundario" (click)="empezarEdicion()">Editar perfil</button>
+    </div>
+  }
+
+  @if (editando()) {
+    <form class="tarjeta" (ngSubmit)="guardar()">
+      <h3>Editar perfil</h3>
+
+      <div class="fila">
+        <div class="campo">
+          <label>Nombre</label>
+          <input [(ngModel)]="form.nombre" name="nombre" required />
+        </div>
+        <div class="campo">
+          <label>Apellidos</label>
+          <input [(ngModel)]="form.apellidos" name="apellidos" required />
+        </div>
+      </div>
+
+      <div class="campo">
+        <label>Ciudad</label>
+        <input [(ngModel)]="form.ciudad" name="ciudad" required />
+      </div>
+
+      <div class="campo">
+        <label>Biografía</label>
+        <textarea rows="2" [(ngModel)]="form.biografia" name="biografia"></textarea>
+      </div>
+
+      <div class="fila-3">
+        <div class="campo">
+          <label>Camiseta</label>
+          <select [(ngModel)]="form.tallaCamiseta" name="tallaCamiseta">
+            @for (t of tallasCamiseta; track t) {
+              <option [value]="t">{{ t }}</option>
+            }
+          </select>
+        </div>
+        <div class="campo">
+          <label>Pantalón</label>
+          <input type="number" min="34" max="50" [(ngModel)]="form.tallaPantalon" name="tallaPantalon" />
+        </div>
+        <div class="campo">
+          <label>Calzado</label>
+          <input type="number" min="35" max="46" [(ngModel)]="form.tallaCalzado" name="tallaCalzado" />
+        </div>
+      </div>
+
+      <div class="campo">
+        <label>Estilos (de 1 a 5)</label>
+        <div class="estilos">
+          @for (e of todosLosEstilos; track e.id) {
+            <button type="button" class="chip" [class.elegido]="form.estilosIds.includes(e.id)" (click)="marcarEstilo(e.id)">
+              {{ e.nombre }}
+            </button>
+          }
+        </div>
+      </div>
+
+      <div class="botones">
+        <button type="submit" class="btn-primario">Guardar</button>
+        <button type="button" class="btn-secundario" (click)="cancelarEdicion()">Cancelar</button>
+      </div>
+    </form>
+  }
+
+  <div class="fila">
+    <h3>Mi armario ({{ prendas.length }})</h3>
+    <a routerLink="/publicar">+ Subir prenda</a>
+  </div>
+
+  @for (p of prendas; track p.id) {
+    <div class="tarjeta prenda">
+      <a [routerLink]="['/prenda', p.id]">
+        <b>{{ p.titulo }}</b>
+        <p class="gris">Talla {{ p.talla }} · {{ p.modalidad }}</p>
+      </a>
+      <button class="btn-secundario" (click)="retirar(p)">Retirar</button>
+    </div>
+  } @empty {
+    <div class="tarjeta vacio">Todavía no has subido ninguna prenda.</div>
+  }
+
+  <button class="btn-secundario" (click)="cerrarSesion()">Cerrar sesión</button>
+</section>

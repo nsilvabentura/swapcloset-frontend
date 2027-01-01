@@ -1,0 +1,116 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.pestanas {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+
+.pestanas button {
+  padding: 10px;
+  border-radius: 12px;
+  border: 1px solid var(--borde);
+  background: white;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.pestanas button.activa {
+  background: var(--primario);
+  color: white;
+}
+
+.vacio {
+  text-align: center;
+  color: var(--texto-suave);
+}
+
+.fila {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 6px;
+}
+
+.estado {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--texto-suave);
+}
+
+.gris {
+  color: var(--texto-suave);
+  font-size: 0.85rem;
+  margin: 3px 0;
+}
+
+.botones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.btn-verde,
+.btn-rojo {
+  border: none;
+  border-radius: 12px;
+  padding: 10px 14px;
+  font-weight: 600;
+  color: white;
+  cursor: pointer;
+}
+
+.btn-verde {
+  background: var(--secundario);
+}
+
+.btn-rojo {
+  background: var(--primario);
+}
+
+.mensajes {
+  max-height: 260px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 10px 0;
+}
+
+.mensaje {
+  background: var(--fondo-app);
+  padding: 8px 10px;
+  border-radius: 12px;
+  max-width: 80%;
+}
+
+.mensaje.mio {
+  align-self: flex-end;
+  background: #ffe4e6;
+}
+
+.escribir {
+  display: flex;
+  gap: 6px;
+}
+
+.escribir input,
+.escribir select {
+  flex: 1;
+  padding: 10px;
+  border-radius: 12px;
+  border: 1px solid var(--borde);
+}
+
+.escribir .btn-primario {
+  width: auto;
+}
+
+h4 {
+  margin: 12px 0 6px;
+}

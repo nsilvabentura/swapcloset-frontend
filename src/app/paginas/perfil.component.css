@@ -1,0 +1,100 @@
+.pagina {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.cabecera {
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.avatar {
+  width: 70px;
+  height: 70px;
+  border-radius: 50%;
+  background: var(--primario);
+  color: white;
+  font-size: 1.5rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.gris {
+  color: var(--texto-suave);
+  font-size: 0.85rem;
+}
+
+.reputacion {
+  font-weight: 700;
+}
+
+.tallas {
+  display: flex;
+  gap: 12px;
+  font-size: 0.85rem;
+}
+
+.estilos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  justify-content: center;
+}
+
+.chip {
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--borde);
+  background: white;
+  font-size: 0.8rem;
+}
+
+button.chip {
+  cursor: pointer;
+}
+
+.chip.elegido {
+  background: var(--primario);
+  color: white;
+  border-color: var(--primario);
+}
+
+.fila {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  align-items: center;
+}
+
+.fila-3 {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 8px;
+}
+
+.botones {
+  display: flex;
+  gap: 8px;
+}
+
+.prenda {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.prenda a {
+  text-decoration: none;
+  color: var(--texto);
+}
+
+.vacio {
+  text-align: center;
+  color: var(--texto-suave);
+}

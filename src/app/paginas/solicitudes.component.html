@@ -1,0 +1,103 @@
+<section class="pagina">
+  <h2>Mis solicitudes</h2>
+
+  <div class="pestanas">
+    <button [class.activa]="vista === 'recibidas'" (click)="vista = 'recibidas'">
+      Recibidas ({{ recibidas.length }})
+    </button>
+    <button [class.activa]="vista === 'enviadas'" (click)="vista = 'enviadas'">
+      Enviadas ({{ enviadas.length }})
+    </button>
+  </div>
+
+  @if (error) {
+    <div class="error-msg">{{ error }}</div>
+  }
+
+  @if (listaActual().length === 0) {
+    <div class="tarjeta vacio">
+      <p>No hay solicitudes aquí.</p>
+      @if (vista === 'enviadas') {
+        <a routerLink="/explorar">Ir a explorar prendas</a>
+      }
+    </div>
+  }
+
+  @for (s of listaActual(); track s.id) {
+    <div class="tarjeta solicitud">
+      <div class="fila">
+        <span class="badge"
+          [class.badge-intercambio]="s.tipo === 'INTERCAMBIO'"
+          [class.badge-prestamo]="s.tipo === 'PRESTAMO'">
+          {{ s.tipo }}
+        </span>
+        <span class="estado">{{ s.estado }}</span>
+      </div>
+
+      <h3>{{ s.prendaSolicitadaTitulo }}</h3>
+      @if (s.prendaOfrecidaTitulo) {
+        <p class="gris">A cambio de: {{ s.prendaOfrecidaTitulo }}</p>
+      }
+      @if (s.fechaInicio) {
+        <p class="gris">Del {{ s.fechaInicio }} al {{ s.fechaFin }}</p>
+      }
+      <p class="gris">Pedida por &#64;{{ s.solicitanteUsername }}</p>
+
+      <div class="botones">
+        <!-- Recibidas: la dueña acepta, rechaza o finaliza -->
+        @if (vista === 'recibidas' && s.estado === 'PENDIENTE') {
+          <button class="btn-verde" (click)="cambiarEstado(s.id, 'ACEPTADA')">Aceptar</button>
+          <button class="btn-rojo" (click)="cambiarEstado(s.id, 'RECHAZADA')">Rechazar</button>
+        }
+        @if (vista === 'recibidas' && (s.estado === 'ACEPTADA' || s.estado === 'RETRASADA')) {
+          <button class="btn-verde" (click)="cambiarEstado(s.id, 'FINALIZADA')">Finalizar</button>
+        }
+        <!-- Enviadas: quien pide puede cancelar mientras está pendiente -->
+        @if (vista === 'enviadas' && s.estado === 'PENDIENTE') {
+          <button class="btn-rojo" (click)="cambiarEstado(s.id, 'CANCELADA')">Cancelar</button>
+        }
+        <button class="btn-secundario" (click)="abrirChat(s)">Chat</button>
+      </div>
+    </div>
+  }
+
+  @if (activa) {
+    <div class="tarjeta chat">
+      <div class="fila">
+        <b>Chat: {{ activa.prendaSolicitadaTitulo }}</b>
+        <button class="btn-secundario" (click)="cerrarChat()">Cerrar</button>
+      </div>
+
+      <div class="mensajes">
+        @for (m of mensajes; track m.id) {
+          <div class="mensaje" [class.mio]="m.autorId === miId">
+            <small>&#64;{{ m.autorUsername }}</small>
+            <p>{{ m.contenido }}</p>
+          </div>
+        } @empty {
+          <p class="gris">Todavía no hay mensajes.</p>
+        }
+      </div>
+
+      <div class="escribir">
+        <input [(ngModel)]="nuevoMensaje" (keyup.enter)="enviarMensaje()" placeholder="Escribe un mensaje" maxlength="1000" />
+        <button class="btn-primario" (click)="enviarMensaje()">Enviar</button>
+      </div>
+
+      @if (activa.estado === 'FINALIZADA') {
+        <h4>Valorar a la otra persona</h4>
+        <div class="escribir">
+          <select [(ngModel)]="puntuacion">
+            <option [ngValue]="5">5 ★</option>
+            <option [ngValue]="4">4 ★</option>
+            <option [ngValue]="3">3 ★</option>
+            <option [ngValue]="2">2 ★</option>
+            <option [ngValue]="1">1 ★</option>
+          </select>
+          <input [(ngModel)]="comentario" placeholder="Comentario (opcional)" />
+          <button class="btn-verde" (click)="valorar()">Valorar</button>
+        </div>
+      }
+    </div>
+  }
+</section>

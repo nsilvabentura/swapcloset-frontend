@@ -1,0 +1,130 @@
+<div class="contenedor">
+
+  @if (modo === 'bienvenida') {
+    <section class="tarjeta bienvenida">
+      <img src="logo.png" alt="Logo SwapCloset" class="logo" />
+      <h1>SwapCloset</h1>
+      <p class="gris">Intercambia y presta ropa en tu ciudad.</p>
+      <button class="btn-primario" (click)="cambiarModo('login')">Iniciar sesión</button>
+      <button class="btn-secundario" (click)="cambiarModo('registro')">Crear cuenta</button>
+    </section>
+  }
+
+  @if (modo === 'login') {
+    <section class="tarjeta">
+      <button class="volver" (click)="cambiarModo('bienvenida')">← Volver</button>
+      <h2>Iniciar sesión</h2>
+
+      @if (error) {
+        <div class="error-msg">{{ error }}</div>
+      }
+
+      <form (ngSubmit)="iniciarSesion()">
+        <div class="campo">
+          <label>Usuario</label>
+          <input [(ngModel)]="formLogin.username" name="username" required />
+        </div>
+        <div class="campo">
+          <label>Contraseña</label>
+          <input type="password" [(ngModel)]="formLogin.password" name="password" required />
+        </div>
+        <button type="submit" class="btn-primario" [disabled]="cargando">
+          {{ cargando ? 'Entrando...' : 'Entrar' }}
+        </button>
+      </form>
+
+      <p class="pie">¿No tienes cuenta? <a (click)="cambiarModo('registro')">Regístrate</a></p>
+    </section>
+  }
+
+  @if (modo === 'registro') {
+    <section class="tarjeta">
+      <button class="volver" (click)="cambiarModo('bienvenida')">← Volver</button>
+      <h2>Crear cuenta</h2>
+
+      @if (error) {
+        <div class="error-msg">{{ error }}</div>
+      }
+
+      <form #formulario="ngForm" (ngSubmit)="registrarse()">
+        <div class="fila">
+          <div class="campo">
+            <label>Nombre</label>
+            <input [(ngModel)]="formRegistro.nombre" name="nombre" required />
+          </div>
+          <div class="campo">
+            <label>Apellidos</label>
+            <input [(ngModel)]="formRegistro.apellidos" name="apellidos" required />
+          </div>
+        </div>
+
+        <div class="fila">
+          <div class="campo">
+            <label>Usuario</label>
+            <input [(ngModel)]="formRegistro.username" name="username" required />
+          </div>
+          <div class="campo">
+            <label>Fecha de nacimiento</label>
+            <input type="date" [(ngModel)]="formRegistro.fechaNacimiento" name="fechaNacimiento"
+              #fecha="ngModel" appEdadMinima="16" required />
+            @if (fecha.errors?.['edadMinima'] && fecha.touched) {
+              <small class="rojo">Tienes que tener 16 años o más.</small>
+            }
+          </div>
+        </div>
+
+        <div class="campo">
+          <label>Email</label>
+          <input type="email" [(ngModel)]="formRegistro.email" name="email" required />
+        </div>
+
+        <div class="fila">
+          <div class="campo">
+            <label>Contraseña</label>
+            <input type="password" [(ngModel)]="formRegistro.password" name="password" required />
+          </div>
+          <div class="campo">
+            <label>Ciudad</label>
+            <input [(ngModel)]="formRegistro.ciudad" name="ciudad" required />
+          </div>
+        </div>
+
+        <div class="fila-3">
+          <div class="campo">
+            <label>Camiseta</label>
+            <select [(ngModel)]="formRegistro.tallaCamiseta" name="tallaCamiseta">
+              @for (t of tallasCamiseta; track t) {
+                <option [value]="t">{{ t }}</option>
+              }
+            </select>
+          </div>
+          <div class="campo">
+            <label>Pantalón</label>
+            <input type="number" min="34" max="50" [(ngModel)]="formRegistro.tallaPantalon" name="tallaPantalon" />
+          </div>
+          <div class="campo">
+            <label>Calzado</label>
+            <input type="number" min="35" max="46" [(ngModel)]="formRegistro.tallaCalzado" name="tallaCalzado" />
+          </div>
+        </div>
+
+        <div class="campo">
+          <label>Tus estilos (de 1 a 5)</label>
+          <div class="estilos">
+            @for (e of estilos; track e.id) {
+              <button type="button" class="chip" [class.elegido]="formRegistro.estilosIds.includes(e.id)" (click)="marcarEstilo(e.id)">
+                {{ e.nombre }}
+              </button>
+            }
+          </div>
+        </div>
+
+        <button type="submit" class="btn-primario" [disabled]="cargando || formulario.invalid">
+          {{ cargando ? 'Creando cuenta...' : 'Crear cuenta' }}
+        </button>
+      </form>
+
+      <p class="pie">¿Ya tienes cuenta? <a (click)="cambiarModo('login')">Inicia sesión</a></p>
+    </section>
+  }
+</div>
