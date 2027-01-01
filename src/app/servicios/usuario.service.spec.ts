@@ -3,21 +3,16 @@ import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { UsuarioService } from './usuario.service';
-import { PrendaResponse } from '../modelos/swapcloset.models';
+import { PrendaTarjeta } from '../modelos/swapcloset.models';
 
-describe('UsuarioService (Test Unitario 2)', () => {
+describe('UsuarioService', () => {
   let service: UsuarioService;
   let httpMock: HttpTestingController;
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      providers: [
-        UsuarioService,
-        provideHttpClient(),
-        provideHttpClientTesting()
-      ]
+      providers: [provideHttpClient(), provideHttpClientTesting()]
     });
-
     service = TestBed.inject(UsuarioService);
     httpMock = TestBed.inject(HttpTestingController);
   });
@@ -26,33 +21,31 @@ describe('UsuarioService (Test Unitario 2)', () => {
     httpMock.verify();
   });
 
-  it('Caso positivo: listarArmario() debe obtener mediante GET las prendas del usuario', () => {
-    const mockPrendas = [
-      { id: 1, titulo: 'Chaqueta Vintage' },
-      { id: 2, titulo: 'Pantalón Cargo' }
-    ] as PrendaResponse[];
+  it('armario: hace GET a /api/v1/usuarios/5/prendas', () => {
+    let total = 0;
+    const prendas = [
+      { id: 1, titulo: 'Chaqueta vaquera', talla: 'M', estadoUso: 'USADA', modalidad: 'AMBAS' }
+    ] as PrendaTarjeta[];
 
-    service.listarArmario(5).subscribe((prendas) => {
-      expect(prendas.length).toBe(2);
-      expect(prendas[0].titulo).toBe('Chaqueta Vintage');
-    });
+    service.listarArmario(5).subscribe(lista => total = lista.length);
 
-    const req = httpMock.expectOne((r) => r.url.includes('/usuarios/5/prendas'));
-    expect(req.request.method).toBe('GET');
-    req.flush(mockPrendas);
+    const peticion = httpMock.expectOne('/api/v1/usuarios/5/prendas');
+    expect(peticion.request.method).toBe('GET');
+    peticion.flush(prendas);
+
+    expect(total).toBe(1);
   });
 
-  it('Caso negativo: miPerfil() debe devolver error 401 si el token JWT no es válido', () => {
-    let statusRecibido = 0;
+  it('mi perfil sin token: el backend devuelve 401', () => {
+    let estado = 0;
 
     service.miPerfil().subscribe({
-      next: () => expect.fail('Debería fallar por falta de autorización'),
-      error: (err) => (statusRecibido = err.status)
+      error: (respuesta) => estado = respuesta.status
     });
 
-    const req = httpMock.expectOne((r) => r.url.includes('/usuarios/me'));
-    req.flush({ mensaje: 'No autorizado' }, { status: 401, statusText: 'Unauthorized' });
+    const peticion = httpMock.expectOne('/api/v1/usuarios/me');
+    peticion.flush({ status: 401, detail: 'No autenticado' }, { status: 401, statusText: 'Unauthorized' });
 
-    expect(statusRecibido).toBe(401);
+    expect(estado).toBe(401);
   });
 });

@@ -3,21 +3,15 @@ import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { SolicitudService } from './solicitud.service';
-import { SolicitudResponse } from '../modelos/swapcloset.models';
 
-describe('SolicitudService (Test Unitario 1)', () => {
+describe('SolicitudService', () => {
   let service: SolicitudService;
   let httpMock: HttpTestingController;
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      providers: [
-        SolicitudService,
-        provideHttpClient(),
-        provideHttpClientTesting()
-      ]
+      providers: [provideHttpClient(), provideHttpClientTesting()]
     });
-
     service = TestBed.inject(SolicitudService);
     httpMock = TestBed.inject(HttpTestingController);
   });
@@ -26,30 +20,25 @@ describe('SolicitudService (Test Unitario 1)', () => {
     httpMock.verify();
   });
 
-  it('Caso positivo: aceptar() debe enviar PATCH y devolver la solicitud aceptada', () => {
-    const mockRespuesta = { id: 12, estado: 'ACEPTADA' } as SolicitudResponse;
+  it('aceptar: hace PATCH a /api/v1/solicitudes/12/estado?estado=ACEPTADA', () => {
+    service.cambiarEstado(12, 'ACEPTADA').subscribe();
 
-    service.aceptar(12).subscribe((res) => {
-      expect(res.id).toBe(12);
-      expect(res.estado).toBe('ACEPTADA');
-    });
-
-    const req = httpMock.expectOne((r) => r.url.includes('/solicitudes/12/aceptar'));
-    expect(req.request.method).toBe('PATCH');
-    req.flush(mockRespuesta);
+    const peticion = httpMock.expectOne(r => r.url === '/api/v1/solicitudes/12/estado');
+    expect(peticion.request.method).toBe('PATCH');
+    expect(peticion.request.params.get('estado')).toBe('ACEPTADA');
+    peticion.flush({ id: 12, estado: 'ACEPTADA' });
   });
 
-  it('Caso negativo: aceptar() debe propagar error 409 si la solicitud ya no está pendiente', () => {
-    let codigoError = 0;
+  it('transición no válida: el backend devuelve 422', () => {
+    let estado = 0;
 
-    service.aceptar(99).subscribe({
-      next: () => expect.fail('Debería haber fallado con error 409'),
-      error: (err) => (codigoError = err.status)
+    service.cambiarEstado(12, 'FINALIZADA').subscribe({
+      error: (respuesta) => estado = respuesta.status
     });
 
-    const req = httpMock.expectOne((r) => r.url.includes('/solicitudes/99/aceptar'));
-    req.flush({ mensaje: 'La solicitud ya fue procesada' }, { status: 409, statusText: 'Conflict' });
+    const peticion = httpMock.expectOne(r => r.url === '/api/v1/solicitudes/12/estado');
+    peticion.flush({ status: 422, detail: 'No se puede pasar de PENDIENTE a FINALIZADA' }, { status: 422, statusText: 'Unprocessable Content' });
 
-    expect(codigoError).toBe(409);
+    expect(estado).toBe(422);
   });
 });

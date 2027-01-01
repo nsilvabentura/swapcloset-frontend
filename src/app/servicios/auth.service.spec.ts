@@ -3,23 +3,16 @@ import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { AuthService } from './auth.service';
-import { AuthResponse } from '../modelos/swapcloset.models';
 
-describe('AuthService (Test Unitario 3)', () => {
+describe('AuthService', () => {
   let service: AuthService;
   let httpMock: HttpTestingController;
 
   beforeEach(() => {
     localStorage.clear();
-
     TestBed.configureTestingModule({
-      providers: [
-        AuthService,
-        provideHttpClient(),
-        provideHttpClientTesting()
-      ]
+      providers: [provideHttpClient(), provideHttpClientTesting()]
     });
-
     service = TestBed.inject(AuthService);
     httpMock = TestBed.inject(HttpTestingController);
   });
@@ -29,33 +22,31 @@ describe('AuthService (Test Unitario 3)', () => {
     localStorage.clear();
   });
 
-  it('Caso positivo: login() debe enviar credenciales por POST y autenticar la sesión', () => {
-    const mockAuth = { token: 'jwt-token-falso-123', username: 'lucia_style' } as AuthResponse;
-
-    service.login({ username: 'lucia_style', password: 'Password123' }).subscribe((res) => {
-      service.guardarSesion(res);
-      expect(res.token).toBe('jwt-token-falso-123');
-      expect(service.estaAutenticado()).toBe(true);
+  it('login correcto: hace POST a /api/v1/auth/login y guarda la sesión', () => {
+    service.login({ username: 'mariana', password: 'password' }).subscribe(respuesta => {
+      service.guardarSesion(respuesta);
     });
 
-    const req = httpMock.expectOne((r) => r.url.includes('/login'));
-    expect(req.request.method).toBe('POST');
-    expect(req.request.body.username).toBe('lucia_style');
-    req.flush(mockAuth);
+    const peticion = httpMock.expectOne('/api/v1/auth/login');
+    expect(peticion.request.method).toBe('POST');
+    expect(peticion.request.body.username).toBe('mariana');
+    peticion.flush({ token: 'token-de-prueba', idUsuario: 1, username: 'mariana', rol: 'ADMIN' });
+
+    expect(service.estaAutenticado()).toBe(true);
+    expect(service.obtenerUsuarioId()).toBe(1);
   });
 
-  it('Caso negativo: login() con credenciales inválidas debe mantener la sesión sin autenticar', () => {
-    let errorCapturado = false;
+  it('login incorrecto: el backend devuelve 401 y no se guarda la sesión', () => {
+    let estado = 0;
 
-    service.login({ username: 'lucia_style', password: 'incorrecta' }).subscribe({
-      next: () => expect.fail('No debería iniciar sesión con clave errónea'),
-      error: () => (errorCapturado = true)
+    service.login({ username: 'mariana', password: 'mal' }).subscribe({
+      error: (respuesta) => estado = respuesta.status
     });
 
-    const req = httpMock.expectOne((r) => r.url.includes('/login'));
-    req.flush({ mensaje: 'Credenciales incorrectas' }, { status: 401, statusText: 'Unauthorized' });
+    const peticion = httpMock.expectOne('/api/v1/auth/login');
+    peticion.flush({ status: 401, detail: 'Usuario o contraseña incorrectos' }, { status: 401, statusText: 'Unauthorized' });
 
-    expect(errorCapturado).toBe(true);
+    expect(estado).toBe(401);
     expect(service.estaAutenticado()).toBe(false);
   });
 });

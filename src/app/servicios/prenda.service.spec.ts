@@ -1,3 +1,4 @@
+import { describe, beforeEach, afterEach, it, expect } from 'vitest';
 import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
@@ -9,11 +10,7 @@ describe('PrendaService', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      providers: [
-        PrendaService,
-        provideHttpClient(),
-        provideHttpClientTesting()
-      ]
+      providers: [provideHttpClient(), provideHttpClientTesting()]
     });
     service = TestBed.inject(PrendaService);
     httpMock = TestBed.inject(HttpTestingController);
@@ -23,43 +20,27 @@ describe('PrendaService', () => {
     httpMock.verify();
   });
 
-  it('debería instanciarse correctamente', () => {
-    expect(service).toBeTruthy();
+  it('catálogo: solo manda los filtros que tienen valor', () => {
+    service.listarCatalogo(3, '', 'Sevilla').subscribe();
+
+    const peticion = httpMock.expectOne(r => r.url === '/api/v1/prendas');
+    expect(peticion.request.params.get('categoriaId')).toBe('3');
+    expect(peticion.request.params.get('ciudad')).toBe('Sevilla');
+    expect(peticion.request.params.has('modalidad')).toBe(false);
+    peticion.flush({ content: [], totalElements: 0, totalPages: 0, number: 0 });
   });
 
-  it('TU-04 (Positivo): debería obtener el listado de estilos para los filtros', () => {
-    const estilosMock = [
-      { id: 1, nombre: 'Casual' },
-      { id: 2, nombre: 'Streetwear' }
-    ];
-
-    service.listarEstilos().subscribe((estilos) => {
-      expect(estilos.length).toBe(2);
-      expect(estilos[0].nombre).toBe('Casual');
-    });
-
-    const req = httpMock.expectOne((r) => r.method === 'GET' && r.url.includes('/estilos'));
-    req.flush(estilosMock);
-  });
-
-  it('TU-04 (Negativo): debería devolver 403 Forbidden al intentar retirar una prenda ajena', () => {
-    let codigoError = 0;
+  it('retirar una prenda ajena: el backend devuelve 403', () => {
+    let estado = 0;
 
     service.retirar(99).subscribe({
-      next: () => {
-        throw new Error('Se esperaba un error 403 Forbidden');
-      },
-      error: (err) => {
-        codigoError = err.status;
-      }
+      error: (respuesta) => estado = respuesta.status
     });
 
-    const req = httpMock.expectOne((r) => r.method === 'DELETE' && r.url.includes('/prendas/99'));
-    req.flush(
-      { title: 'Acceso denegado', status: 403, detail: 'No puedes retirar una prenda ajena' },
-      { status: 403, statusText: 'Forbidden' }
-    );
+    const peticion = httpMock.expectOne('/api/v1/prendas/99');
+    expect(peticion.request.method).toBe('DELETE');
+    peticion.flush({ status: 403, detail: 'No tienes permiso' }, { status: 403, statusText: 'Forbidden' });
 
-    expect(codigoError).toBe(403);
+    expect(estado).toBe(403);
   });
 });
